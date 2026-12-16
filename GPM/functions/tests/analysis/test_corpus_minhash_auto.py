@@ -19,9 +19,12 @@ class TestCorpusMinhashAuto(unittest.TestCase):
         mock_sig.return_value = MagicMock(profile=AlphabetProfile.OG)
         mock_build.return_value = {AlphabetProfile.OG: MagicMock()}
 
-        with patch("analysis.basis.corpus_compare.query_candidates") as mock_query:
+        corpus = [(str(i), doc) for i in range(MINHASH_AUTO_THRESHOLD)]
+        # Seit dem Batch-Gate vor query_candidates muss das Gate Kandidaten
+        # liefern, sonst endet die Suche vorher mit "batch_gate_empty".
+        with patch("analysis.basis.corpus_compare.batch_gate_candidates", return_value=["0"]), \
+                patch("analysis.basis.corpus_compare.query_candidates") as mock_query:
             mock_query.return_value = MagicMock(candidates=[], zero_reason=None)
-            corpus = [(str(i), doc) for i in range(MINHASH_AUTO_THRESHOLD)]
             find_similar_documents(doc, corpus, top_k=1)
 
         _, kwargs = mock_build.call_args
