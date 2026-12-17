@@ -25,7 +25,7 @@ export function AppShell() {
   const wideExplain = location.pathname.includes("/erklaerungen");
   const wideGpm = location.pathname.startsWith("/gpm");
 
-  const wideTensor = location.pathname.startsWith("/code") || location.pathname.startsWith("/tensorraum");
+  const wideTensor = location.pathname === "/code" || location.pathname.startsWith("/code/") || location.pathname.startsWith("/tensorraum");
 
   return (
     <div className="gpm-app">
@@ -41,7 +41,9 @@ export function AppShell() {
               data-testid={tab.testId}
                 className={({ isActive }) => {
                   const tabActive =
-                    "prefix" in tab && tab.prefix ? location.pathname.startsWith(tab.prefix) : isActive;
+                    "prefix" in tab && tab.prefix
+                      ? location.pathname === tab.prefix || location.pathname.startsWith(tab.prefix + "/")
+                      : isActive;
                   return [
                     "gpm-tab",
                     "gpm" in tab && tab.gpm ? "gpm-tab--gpm" : "",
